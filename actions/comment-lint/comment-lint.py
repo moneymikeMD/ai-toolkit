@@ -130,17 +130,30 @@ def violations(path):
     return over_header + found
 
 
+def generated_files(files):
+    """Paths git marks linguist-generated, so tool output is not held to the rule."""
+    if not files:
+        return set()
+    out = subprocess.run(
+        ["git", "check-attr", "-z", "linguist-generated", "--stdin"],
+        input="\0".join(files), capture_output=True, text=True, check=True
+    ).stdout.split("\0")
+    return {out[i] for i in range(0, len(out) - 2, 3) if out[i + 2] in ("set", "true")}
+
+
 def tracked_files():
     out = subprocess.run(
         ["git", "ls-files"], capture_output=True, text=True, check=True
     ).stdout.split()
-    return [
+    code = [
         f
         for f in out
         if f.endswith(EXTENSIONS)
         and not any(s in "/" + f for s in SKIP_SUBSTRINGS)
         and os.path.exists(f)
     ]
+    skip = generated_files(code)
+    return [f for f in code if f not in skip]
 
 
 def walk_dir(root):
