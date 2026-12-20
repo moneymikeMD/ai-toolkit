@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.3](https://github.com/moneymikeMD/ai-toolkit/compare/v1.14.2...v1.14.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* **comment-lint:** skip files git marks linguist-generated ([556dc4f](https://github.com/moneymikeMD/ai-toolkit/commit/556dc4f9f054758754ad339a92d28b575979b504))
+
 ## [1.14.2](https://github.com/moneymikeMD/ai-toolkit/compare/v1.14.1...v1.14.2) (2026-11-26)
 
 
