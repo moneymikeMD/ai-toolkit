@@ -16,8 +16,8 @@ Getting this backwards means either assuming an unreleased fix is live everywher
 
 | Surface | What | Consumed as | Propagation |
 | --- | --- | --- | --- |
-| **CI** | `actions/` (4) + their reusable workflow wrappers | `uses: moneymikeMD/ai-toolkit/actions/<name>@v1` | Pinned to the floating major. Landing on `main` changes nothing until `v1` moves. |
-| **Operator scripts** | `scripts/` (12), each with its own `<name>-selftest.sh`, over `scripts/lib/kit.sh` and `scripts/lib/ghkit.sh` | Invoked by **absolute path** out of the caller's working checkout | None. Not pinned, not versioned, not released — a save to disk is live to every caller immediately. |
+| **CI** | `actions/` + the reusable workflow wrappers some of them have | `uses: moneymikeMD/ai-toolkit/actions/<name>@v1` | Pinned to the floating major. Landing on `main` changes nothing until `v1` moves. |
+| **Operator scripts** | `scripts/`, each with its own `<name>-selftest.sh`, over `scripts/lib/kit.sh` and `scripts/lib/ghkit.sh` | Invoked by **absolute path** out of the caller's working checkout | None. Not pinned, not versioned, not released — a save to disk is live to every caller immediately. |
 
 `v1` can sit behind `main`. To know whether an `@v1` consumer sees a landed action change, run all three: `git ls-remote origin refs/tags/v1`, `git rev-parse main`, and `git ls-tree v1 actions/`.
 Never cite a remembered SHA.
@@ -163,11 +163,12 @@ plugin keeps a wrapper (`land-branch.sh`, referenced twice from night-watchman's
 
 ## `actions/`
 
-Four: `comment-lint` (caps a file-header comment at 80 lines, any other comment run at 4 — length only, not a judgment of usefulness), `no-personal-paths` (fails a build when a tracked file names a
-home directory — wrong in a public repo, and silently broken on every other machine regardless), `skill-routing` (ranks `SKILL.md` descriptions against prompt fixtures, fails on a collision), and
-`bar-check` (fails a diff that adds a suppression, deletes or skips a test, or edits a threshold down). Every one takes `report-only` for graduated adoption, and every one ships **both** a composite
-action (`actions/<name>/action.yml`) and a same-named reusable workflow (`.github/workflows/<name>.yml`) that wraps it — the wrapper exists because a reusable workflow's `uses: ./path` resolves
-against the *caller's* checkout, not this repo, so it references the action by full `@v1` ref. Full option lists are in each `action.yml` and in `README.md`.
+Five checks: `comment-lint` (caps a file-header comment at 80 lines, any other comment run at 4 — length only, not a judgment of usefulness), `no-personal-paths` (fails a build when a tracked file
+names a home directory — wrong in a public repo, and silently broken on every other machine regardless), `skill-routing` (ranks `SKILL.md` descriptions against prompt fixtures, fails on a
+collision), `bar-check` (fails a diff that adds a suppression, deletes or skips a test, or edits a threshold down) and `agent-skill-lint` (fails an over-long agent body, a skill load its
+frontmatter does not back, or a malformed `SKILL.md`). Each takes `report-only` for graduated adoption. `notify-buzz` is not a check: it posts a message to a Buzz channel and never fails the calling
+job. Every action is a composite (`actions/<name>/action.yml`); the first four also ship a same-named reusable workflow (`.github/workflows/<name>.yml`) that wraps it — the wrapper exists because a
+reusable workflow's `uses: ./path` resolves against the *caller's* checkout, not this repo, so it references the action by full `@v1` ref. Option lists are in each `action.yml` and `README.md`.
 
 work-order's `conformance/README.md` names `ai-toolkit/scripts/verify-run.sh --against` as supplying the half of its `[MUST-9]` check the validator cannot do itself. That division of labour is
 recorded only in prose in another repo; nothing pins it, and nothing fails here if `verify-run.sh` is renamed or moved.
